@@ -1,0 +1,52 @@
+# Direnv environment
+.direnv/
+
+# Nix build artifacts
+result
+result-*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Ollama data (if running locally)
+/tmp/ollama/
+/var/lib/ollama/  # Usually system-wide, but good to ignore if local
+
+# IDE/Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Test artifacts
+.tox/
+.coverage*
