@@ -24,7 +24,7 @@ python3Packages.buildPythonApplication rec {
 
   meta = with lib; {
     description = "Modern terminal interface for Ollama with RAG and Memory";
-    homepage = "https://github.com/your-repo/ollama-nixos-setup";
+    homepage = "https://github.com/your-repo/ollama-tui";
     license = licenses.mit;
     maintainers = [ ];
     platforms = platforms.all;

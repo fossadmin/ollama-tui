@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    ollama-nixos.url = "github:your-repo/ollama-nixos-setup";
+    ollama-nixos.url = "github:your-repo/ollama-tui";
   };
 
   outputs = { nixpkgs, ollama-nixos, ... }: {

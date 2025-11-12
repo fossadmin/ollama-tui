@@ -1,10 +1,10 @@
-# Ollama NixOS Setup with CLI, RAG, and TUI
+# Ollama TUI - Modern Terminal Interface for Ollama
 
 [![NixOS](https://img.shields.io/badge/NixOS-5277C3?style=for-the-badge&logo=nixos&logoColor=white)](https://nixos.org/)
 [![Ollama](https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white)](https://ollama.ai/)
 [![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org/)
 
-A comprehensive setup for running Ollama on NixOS with advanced features including Retrieval-Augmented Generation (RAG), Text User Interface (TUI), conversation management, and Open WebUI integration.
+A modern terminal interface for Ollama with advanced features including Retrieval-Augmented Generation (RAG), conversation management, and cross-platform support.
 
 ## 🚀 Features
 
@@ -28,6 +28,23 @@ A comprehensive setup for running Ollama on NixOS with advanced features includi
 - **Nix Flakes**: Reproducible builds and deployments
 - **Systemd Services**: Background indexing and Open WebUI
 - **VSCode Integration**: Tasks and shortcuts for development
+
+## 🚀 Future Plans
+
+### Cross-Platform Support
+The project aims to expand beyond NixOS to support multiple Linux distributions and operating systems:
+
+- **Arch Linux**: AUR package and installation scripts
+- **Ubuntu/Debian**: DEB packages and APT repository
+- **Fedora/RHEL**: RPM packages and COPR repository
+- **macOS**: Homebrew formula and native builds
+- **Windows**: WSL integration and native Windows builds
+
+### Enhanced Features
+- **Plugin System**: Extensible architecture for custom tools and integrations
+- **Multi-Model Support**: Simultaneous management of multiple Ollama instances
+- **Advanced RAG**: Integration with additional vector databases and embedding models
+- **Collaboration Features**: Shared conversations and model fine-tuning workflows
 
 ## 📋 Table of Contents
 
@@ -59,8 +76,8 @@ A comprehensive setup for running Ollama on NixOS with advanced features includi
 
 1. **Clone the repository:**
    ```bash
-   git clone <repository-url>
-   cd ollama-nixos-setup
+    git clone <repository-url>
+    cd ollama-tui
    ```
 
 2. **Enable direnv:**
@@ -102,7 +119,7 @@ Follow the comprehensive guide for full system integration:
 
 ### Option 2: Basic NixOS Setup
 For minimal Ollama service setup:
-- [Ollama NixOS Setup](guides/ollama-nixos-setup.md)
+- [NixOS Setup Guide](guides/ollama-nixos-setup.md)
 
 ### Option 3: OpenCode Integration
 For integration with OpenCode projects:
@@ -128,7 +145,7 @@ This repository can be used as a flake input to easily integrate Ollama into you
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    ollama-nixos.url = "github:your-repo/ollama-nixos-setup";
+    ollama-nixos.url = "github:your-repo/ollama-tui";
   };
 
   outputs = { nixpkgs, ollama-nixos, ... }: {
@@ -155,7 +172,7 @@ This repository can be used as a flake input to easily integrate Ollama into you
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager";
-    ollama-nixos.url = "github:your-repo/ollama-nixos-setup";
+    ollama-nixos.url = "github:your-repo/ollama-tui";
   };
 
   outputs = { nixpkgs, home-manager, ollama-nixos, ... }: {
@@ -201,10 +218,10 @@ This repository can be used as a flake input to easily integrate Ollama into you
 Use built-in templates for quick setup:
 ```bash
 # Basic setup
-nix flake init -t github:your-repo/ollama-nixos-setup#basic
+nix flake init -t github:your-repo/ollama-tui#basic
 
 # Complete setup
-nix flake init -t github:your-repo/ollama-nixos-setup#complete
+nix flake init -t github:your-repo/ollama-tui#complete
 ```
 
 #### Flake Configuration Options
@@ -495,6 +512,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [Open WebUI Documentation](https://docs.openwebui.com/)
 - [ChromaDB Documentation](https://docs.trychroma.com/)
 - [LangChain Documentation](https://python.langchain.com/)
+
+## 📜 Disclaimer
+
+This entire project was initially "vibe coded" with the help of Claude AI and subsequently modified using opencode.ai with Grok Code Fast 1 and Gemini Flash latest. While AI assistance was instrumental in development, all code has been reviewed and tested for functionality.
 
 ---
 

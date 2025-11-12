@@ -7,7 +7,7 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    ollama-nixos.url = "github:your-repo/ollama-nixos-setup";
+    ollama-nixos.url = "github:your-repo/ollama-tui";
   };
 
   outputs = { nixpkgs, home-manager, ollama-nixos, ... }: {

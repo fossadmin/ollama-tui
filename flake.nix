@@ -1,5 +1,5 @@
 {
-  description = "Ollama NixOS integration with CLI, RAG, and TUI";
+  description = "Ollama TUI - Modern terminal interface with CLI, RAG, and NixOS integration";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

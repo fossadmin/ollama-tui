@@ -31,7 +31,7 @@ python3Packages.buildPythonApplication rec {
 
   meta = with lib; {
     description = "Ollama CLI tools with RAG capabilities";
-    homepage = "https://github.com/your-repo/ollama-nixos-setup";
+    homepage = "https://github.com/your-repo/ollama-tui";
     license = licenses.mit;
     maintainers = [ ];
     platforms = platforms.all;
