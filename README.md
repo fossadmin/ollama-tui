@@ -117,6 +117,133 @@ For custom installations or development:
 
 See the [testing guide](guides/testing-guide.md) for detailed verification steps.
 
+### Option 5: Flake Integration (New)
+
+This repository can be used as a flake input to easily integrate Ollama into your NixOS configuration.
+
+#### Quick Flake Setup
+
+**Basic Ollama Service:**
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    ollama-nixos.url = "github:your-repo/ollama-nixos-setup";
+  };
+
+  outputs = { nixpkgs, ollama-nixos, ... }: {
+    nixosConfigurations.your-host = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ollama-nixos.nixosModules.ollama
+        {
+          services.ollama = {
+            enable = true;
+            acceleration = "cpu"; # or "cuda" for NVIDIA
+            models = [ "tinyllama" ];
+          };
+        }
+      ];
+    };
+  };
+}
+```
+
+**Complete Setup with Web UI:**
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    home-manager.url = "github:nix-community/home-manager";
+    ollama-nixos.url = "github:your-repo/ollama-nixos-setup";
+  };
+
+  outputs = { nixpkgs, home-manager, ollama-nixos, ... }: {
+    nixosConfigurations.your-host = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ollama-nixos.nixosModules.default
+        home-manager.nixosModules.home-manager
+        {
+          services.ollama-complete = {
+            enable = true;
+            acceleration = "cuda";
+            models = [ "llama3.2" "codellama" ];
+            enableWebUI = true;
+            openFirewall = true;
+          };
+
+          home-manager.users.your-user = {
+            imports = [ ollama-nixos.homeModules.default ];
+            programs.ollama-cli.enable = true;
+          };
+        }
+      ];
+    };
+  };
+}
+```
+
+#### Available Flake Modules
+
+**NixOS Modules:**
+- `ollama-nixos.nixosModules.ollama` - Basic Ollama service
+- `ollama-nixos.nixosModules.ollama-webui` - Open WebUI for Ollama
+- `ollama-nixos.nixosModules.ollama-complete` - Complete setup with CLI and TUI
+- `ollama-nixos.nixosModules.default` - Same as ollama-complete
+
+**Home Manager Modules:**
+- `ollama-nixos.homeModules.ollama-cli` - User CLI tools
+- `ollama-nixos.homeModules.default` - Same as ollama-cli
+
+#### Flake Templates
+
+Use built-in templates for quick setup:
+```bash
+# Basic setup
+nix flake init -t github:your-repo/ollama-nixos-setup#basic
+
+# Complete setup
+nix flake init -t github:your-repo/ollama-nixos-setup#complete
+```
+
+#### Flake Configuration Options
+
+**Ollama Service:**
+```nix
+services.ollama = {
+  enable = true;
+  acceleration = "cuda"; # null, "cuda", "rocm", or "cpu"
+  listenAddress = "127.0.0.1:11434";
+  models = [ "llama3.2" "codellama" ];
+  openFirewall = false;
+};
+```
+
+**Complete Setup:**
+```nix
+services.ollama-complete = {
+  enable = true;
+  acceleration = "cuda";
+  models = [ "llama3.2" ];
+  enableWebUI = true;
+  webUIPort = 8080;
+  enableCLI = true;
+  enableTUI = true;
+  openFirewall = true;
+};
+```
+
+**Home Manager:**
+```nix
+programs.ollama-cli = {
+  enable = true;
+  enableTUI = true;
+  enableScripts = true;
+  configDir = "~/.ollama-cli";
+};
+```
+
 ## 💻 Usage
 
 ### Command Line Interface
@@ -222,12 +349,26 @@ Follow the [complete testing guide](guides/testing-guide.md) for:
 
 ```
 .
-├── guides/                     # Setup and usage guides
+├── flake.nix                  # Flake configuration for modular setup
+├── nixosModules/              # NixOS service modules
+│   ├── ollama.nix            # Basic Ollama service
+│   ├── ollama-webui.nix      # Open WebUI integration
+│   └── ollama-complete.nix   # Complete setup module
+├── homeModules/               # Home Manager modules
+│   └── ollama-cli.nix        # User CLI tools
+├── overlays/                  # Package overlays
+│   └── ollama-tools.nix      # Custom Ollama tools
+├── packages/                  # Custom packages
+│   ├── ollama-tui.nix        # TUI package
+│   └── ollama-cli.nix        # CLI package
+├── templates/                 # Flake templates
+│   ├── basic/                # Basic setup template
+│   └── complete/             # Complete setup template
+├── guides/                    # Setup and usage guides
 │   ├── complete-ollama-setup.md
 │   ├── ollama-nixos-setup.md
 │   ├── opencode-nixos-setup.md
-│   ├── testing-guide.md
-│   └── final-checklist.md
+│   └── testing-guide.md
 ├── test-scripts/              # Automated testing suite
 │   ├── 01-test-ollama-basic.py
 │   ├── 02-run-all-tests.sh
