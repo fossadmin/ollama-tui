@@ -1129,100 +1129,319 @@ pkgs.mkShell {
 
 ## Part 5: Example AGENTS.md Files for OpenCode
 
-### Example 1: Web Application
+### Example 1: Web Application AGENTS.md
 
 **`~/projects/webapp/AGENTS.md`:**
 
 ```markdown
 # Project Context for OpenCode
 
-## Overview
-Full-stack web application for task management with NixOS development environment.
+## About This Project
+Full-stack web application for task management.
+I'm new to coding, so please explain things clearly.
 
 ## Tech Stack
-- Frontend: React 18 + TypeScript + Vite
-- Backend: FastAPI + SQLAlchemy
-- Database: PostgreSQL 15
-- Environment: NixOS + direnv
+- **Frontend**: React 18 + TypeScript + Vite
+- **Backend**: FastAPI + SQLAlchemy
+- **Database**: PostgreSQL 15
+- **Environment**: NixOS + direnv
 
 ## Project Structure
 ```
-frontend/    - React TypeScript application
-backend/     - FastAPI Python application
-shell.nix    - Development environment
-.envrc       - direnv configuration
+frontend/    # React TypeScript application
+  src/       # Source code
+  components/  # Reusable UI components
+  pages/     # Page components
+  api/       # API client functions
+
+backend/     # FastAPI Python application
+  app/       # Main application code
+    models/  # Database models
+    routes/  # API endpoints
+    services/  # Business logic
+  tests/     # Test files
+
+shell.nix    # Development environment
+.envrc       # direnv configuration
+OLLAMA.md    # AI memory file (project context)
 ```
 
 ## Development Environment Notes
-This project uses NixOS with direnv for reproducible environments.
-- Enter environment: `cd project` (direnv auto-loads)
-- Dependencies managed in shell.nix
-- Never suggest global package installation
-- Use nix-shell for any new dependencies
+**IMPORTANT**: This project uses NixOS with direnv.
 
-## Coding Preferences
+- Environment loads automatically when you enter the directory
+- All dependencies are in `shell.nix`
+- Never suggest global package installation (use nix-shell)
+- When adding dependencies, update shell.nix
 
-### TypeScript
-- Use functional components with hooks
-- Strict mode enabled
-- Named exports preferred
-- Tailwind for styling
+Example:
+```nix
+# To add a new Python package to shell.nix:
+python311Packages.newpackage
+
+# To add a system tool:
+newtool
+```
+
+## Code Style Preferences
+
+### TypeScript (Frontend)
+```typescript
+// ALWAYS use functional components with hooks
+// Bad:
+class MyComponent extends React.Component { }
+
+// Good:
+function MyComponent() {
+  const [state, setState] = useState();
+  return <div>...</div>;
+}
+
+// ALWAYS include type annotations
+// Bad:
+function handleSubmit(data) { }
+
+// Good:
+function handleSubmit(data: FormData): void { }
+
+// Use descriptive names
+// Bad:
+const d = fetchData();
+
+// Good:
+const userData = fetchUserData();
+```
+
+**Preferences:**
+- Strict mode enabled - all code must have types
+- Named exports preferred (not default exports)
+- Tailwind for styling (utility classes only)
 - TanStack Query for data fetching
+- No class components (functional only)
 
-### Python
-- Type hints required
-- Async/await for I/O
-- SQLAlchemy 2.0 style
-- Pydantic v2 models
-- Follow PEP 8
+### Python (Backend)
+```python
+# ALWAYS include type hints
+# Bad:
+def get_user(id):
+    pass
+
+# Good:
+def get_user(user_id: int) -> User:
+    """
+    Get a user by ID.
+
+    Args:
+        user_id: The unique user identifier
+
+    Returns:
+        User object if found
+
+    Raises:
+        UserNotFoundError: If user doesn't exist
+    """
+    pass
+
+# ALWAYS use async for I/O operations
+# Bad:
+def fetch_data():
+    return db.query(Model).all()
+
+# Good:
+async def fetch_data() -> list[Model]:
+    return await db.query(Model).all()
+
+# Include docstrings for all functions
+```
+
+**Preferences:**
+- Follow PEP 8 strictly
+- Type hints required on all functions
+- Async/await for all I/O
+- SQLAlchemy 2.0 style (not legacy)
+- Pydantic v2 for validation
+- pytest for testing
 
 ### Nix
-- Keep shell.nix updated with new dependencies
-- Document any system packages needed
-- Use nixpkgs for all external tools
+```nix
+# Be explicit with package versions when critical
+# Good:
+python311  # Specific version
+
+# Document why packages are needed
+buildInputs = with pkgs; [
+  nodejs    # For frontend build
+  python311 # Backend runtime
+  postgresql  # Local database
+];
+```
 
 ## Key Files to Reference
+
+When answering questions, look at these files:
 - `shell.nix` - Development environment setup
 - `backend/app/main.py` - FastAPI application entry
-- `backend/app/models/` - Database models
+- `backend/app/models/` - Database models (how data is structured)
+- `backend/app/routes/` - API endpoints (what URLs do what)
 - `frontend/src/App.tsx` - React entry point
-- `frontend/src/api/` - API client code
+- `frontend/src/api/` - API client code (how frontend talks to backend)
+- `OLLAMA.md` - Project memory (overall context)
 
 ## Common Tasks
 
-### Adding New Dependencies
-**Python**: Add to shell.nix python packages
-**Node**: Add to frontend/package.json, then pnpm install
-**System**: Add to shell.nix buildInputs
+### Adding New API Endpoint
+1. Create route function in `backend/app/routes/`
+2. Add Pydantic models for request/response
+3. Include type hints and docstring
+4. Add tests in `backend/tests/`
+5. Update API client in `frontend/src/api/`
+
+Example:
+```python
+# backend/app/routes/users.py
+from fastapi import APIRouter, HTTPException
+from app.models import User
+from app.schemas import UserCreate, UserResponse
+
+router = APIRouter()
+
+@router.post("/users", response_model=UserResponse)
+async def create_user(user: UserCreate) -> UserResponse:
+    """
+    Create a new user.
+
+    Args:
+        user: User creation data
+
+    Returns:
+        Created user object
+    """
+    # Implementation here
+    pass
+```
+
+### Adding New Frontend Component
+1. Create component in `frontend/src/components/`
+2. Use TypeScript with proper types
+3. Use Tailwind for styling
+4. Add Vitest tests
+5. Export and use in pages
+
+Example:
+```typescript
+// frontend/src/components/UserCard.tsx
+interface UserCardProps {
+  name: string;
+  email: string;
+  onEdit: () => void;
+}
+
+export function UserCard({ name, email, onEdit }: UserCardProps) {
+  return (
+    <div className="p-4 border rounded">
+      <h3 className="text-lg font-bold">{name}</h3>
+      <p className="text-gray-600">{email}</p>
+      <button onClick={onEdit} className="mt-2 px-4 py-2 bg-blue-500 text-white">
+        Edit
+      </button>
+    </div>
+  );
+}
+```
 
 ### Database Changes
 1. Edit models in `backend/app/models/`
 2. Create migration: `alembic revision --autogenerate -m "description"`
-3. Review migration file
+3. Review migration file (don't trust autogenerate blindly!)
 4. Apply: `alembic upgrade head`
+5. Update Pydantic schemas if needed
 
-### API Endpoints
-- Prefix all routes with `/api/v1/`
-- Use proper HTTP methods
-- Return consistent error format
-- Add tests in `backend/tests/`
+## API Conventions
+
+All endpoints follow REST:
+- `GET /api/v1/users` - List users
+- `POST /api/v1/users` - Create user
+- `GET /api/v1/users/:id` - Get specific user
+- `PUT /api/v1/users/:id` - Update user
+- `DELETE /api/v1/users/:id` - Delete user
+
+**Response format:**
+```json
+{
+  "data": { },
+  "message": "Success",
+  "status": 200
+}
+```
+
+**Error format:**
+```json
+{
+  "error": "Error message",
+  "detail": "Detailed explanation",
+  "status": 400
+}
+```
 
 ## Testing Requirements
-- Write unit tests for new functions
-- Add integration tests for new endpoints
-- Frontend: Vitest for components
-- Backend: pytest for API
-- Run tests before committing
+
+### Backend Tests
+```python
+# Always test both success and error cases
+async def test_create_user_success():
+    """Test creating a user with valid data"""
+    user_data = {"name": "Test", "email": "test@example.com"}
+    response = await client.post("/api/v1/users", json=user_data)
+    assert response.status_code == 201
+
+async def test_create_user_duplicate_email():
+    """Test creating user with duplicate email fails"""
+    # ... test error handling
+```
+
+### Frontend Tests
+```typescript
+// Test components render correctly
+describe('UserCard', () => {
+  it('displays user information', () => {
+    render(<UserCard name="Test" email="test@example.com" />);
+    expect(screen.getByText('Test')).toBeInTheDocument();
+  });
+});
+```
+
+**Coverage requirement:** 80% minimum
 
 ## Important Constraints
-- Must work in NixOS environment
-- No global pip/npm installs
-- Database migrations required for schema changes
-- Type checking must pass
-- Tests must pass with 80% coverage
 
-## Current Focus
-Working on user authentication and task CRUD operations.
+### NixOS Specific
+- Must work in NixOS environment
+- No global pip/npm installs (everything in shell.nix)
+- Use nix-shell for any new system tools
+
+### Security
+- Never commit secrets (.env files)
+- Use environment variables for config
+- Validate all user input with Pydantic
+- Sanitize database queries (SQLAlchemy handles this)
+
+### Performance
+- Use async/await for all I/O
+- Add database indexes for frequently queried fields
+- Use pagination for large result sets
+- Cache expensive operations
+
+## Questions to Ask AI Assistant
+
+When working on this project, good questions to ask:
+- "Explain how [specific function/component] works"
+- "What's the best way to [specific task]?"
+- "Can you add comments to this code explaining each part?"
+- "What could go wrong with this approach?"
+- "How do I test this feature?"
+- "What's a simpler way to write this?"
+
+Remember: There are no stupid questions! Always ask if something is unclear.
 ```
 
 ### Example 2: NixOS System Configuration

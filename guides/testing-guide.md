@@ -2,6 +2,19 @@
 
 Test each component safely before full system deployment.
 
+**Note:** All test scripts have been extracted to the `test-scripts/` directory at the project root for easier access and maintenance. Scripts are numbered to match the testing guide phases:
+
+- `01-test-ollama-basic.py` - Phase 1/2: Basic Ollama tests
+- `02-run-all-tests.sh` - Phase 2: Automated test suite
+- `03-test-rag.py` - Phase 3: RAG system tests
+- `04-test-tui-minimal.py` - Phase 4: Minimal TUI tests
+- `05-test-tui-interactive.py` - Phase 4: Interactive TUI tests
+- `06-test-opencode.sh` - Phase 5: OpenCode integration tests
+- `07-test-complete-integration.sh` - Phase 6: Full integration tests
+- `08-deploy-to-production.sh` - Phase 7: Production deployment
+
+Run them with: `cd test-scripts && python 01-test-ollama-basic.py`
+
 ## Testing Overview
 
 **Total Time: 4-6 hours (spread over 1-2 days)**
@@ -1528,10 +1541,13 @@ pkgs.mkShell {
     python311Packages.langchain         # Framework for LLM applications
     python311Packages.langchain-community  # Community extensions
     python311Packages.sentence-transformers  # For text embeddings
+    
+    # NEW: TUI-related packages
+    python311Packages.textual  # TUI framework - makes pretty terminals
   ];
   
   shellHook = ''
-    echo "✓ RAG environment loaded"
+    echo "✓ RAG and TUI environment loaded"
   '';
 }
 ```
@@ -2862,69 +2878,236 @@ chmod +x test-integration.sh
 
 ## Phase 7: Production Deployment
 
-### 7.1 Final Configuration Check
+**⚠️ WARNING: This phase makes permanent changes to your system!**
 
-Review your complete configuration:
-```bash
-# Check syntax
-nix-instantiate --parse /etc/nixos/configuration.nix
+Only proceed if ALL previous phases have passed successfully.
 
-# Dry run
-sudo nixos-rebuild dry-build
+### 7.1 Pre-Deployment Checklist
 
-# Show what will change
-nixos-rebuild build --show-trace
-```
-
-### 7.2 Create Deployment Checkpoint
+Before deploying, verify everything works:
 
 ```bash
-# Note current generation
-CURRENT_GEN=$(nixos-rebuild list-generations | grep current | awk '{print $1}')
-echo "Deploying from generation: $CURRENT_GEN"
+# Run the complete integration test
+cd ~/test-ollama-cli
+./test-complete-integration.sh
 
-# Take note for rollback
-echo "To rollback: sudo nixos-rebuild switch --switch-generation $CURRENT_GEN" > ~/rollback-command.txt
-```
-
-### 7.3 Deploy in Stages
-
-```bash
-# Stage 1: Test mode (temporary, will revert on reboot)
-sudo nixos-rebuild test
-
-# Verify everything works
-~/test-ollama-cli/test-integration.sh
-
-# Stage 2: Boot mode (will use on next boot, but not now)
-sudo nixos-rebuild boot
-
-# Stage 3: Full deployment
-sudo nixos-rebuild switch
-
-# Stage 4: Verify after switch
+# Check all services are running
 systemctl status ollama
-systemctl status open-webui  # if enabled
 which opencode
+
+# Test OpenCode connection
+opencode --prompt "Say 'ready for deployment'"
 ```
+
+**Do NOT proceed unless all tests pass!**
+
+### 7.2 Create Production Deployment Script
+
+Create the deployment script:
+
+```bash
+nano ~/test-ollama-cli/deploy-to-production.sh
+```
+
+Add this complete deployment script:
+
+```bash
+#!/usr/bin/env bash
+# Production deployment script
+# USE WITH CAUTION - This makes permanent changes
+
+set -e
+
+echo "================================"
+echo "Production Deployment"
+echo "================================"
+echo ""
+echo "⚠️  WARNING: This will make permanent changes to your system"
+echo ""
+read -p "Have you run ALL tests successfully? (yes/no): " confirm
+
+if [ "$confirm" != "yes" ]; then
+    echo "Deployment cancelled. Run tests first!"
+    exit 1
+fi
+
+# Colors
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+success() { echo -e "${GREEN}✓${NC} $1"; }
+info() { echo -e "${YELLOW}ℹ${NC} $1"; }
+
+echo ""
+echo "Step 1: Create backup of current generation"
+CURRENT_GEN=$(nixos-rebuild list-generations | grep current | awk '{print $1}')
+echo "Current generation: $CURRENT_GEN" > ~/rollback-generation.txt
+success "Saved rollback info to ~/rollback-generation.txt"
+
+echo ""
+echo "Step 2: Copy test environment to production location"
+if [ ! -d ~/ollama-cli ]; then
+    mkdir -p ~/ollama-cli
+    cp -r ~/test-ollama-cli/* ~/ollama-cli/
+    success "Copied to ~/ollama-cli"
+else
+    info "~/ollama-cli already exists"
+    read -p "Overwrite with test version? (yes/no): " overwrite
+    if [ "$overwrite" = "yes" ]; then
+        cp -r ~/test-ollama-cli/* ~/ollama-cli/
+        success "Updated ~/ollama-cli"
+    fi
+fi
+
+echo ""
+echo "Step 3: Create wrapper scripts"
+cd ~/ollama-cli
+
+# ollama-code wrapper
+cat > ollama-code << 'EOF'
+#!/usr/bin/env bash
+cd ~/ollama-cli
+exec python ollama-cli.py "$@"
+EOF
+
+# ollama-tui wrapper
+cat > ollama-tui << 'EOF'
+#!/usr/bin/env bash
+cd ~/ollama-cli
+exec python ollama-tui.py "$@"
+EOF
+
+# ollama-index wrapper
+cat > ollama-index << 'EOF'
+#!/usr/bin/env bash
+cd ~/ollama-cli
+exec python rag-indexer.py "$@"
+EOF
+
+chmod +x ollama-code ollama-tui ollama-index
+success "Created wrapper scripts"
+
+echo ""
+echo "Step 4: Install wrapper scripts system-wide"
+sudo ln -sf ~/ollama-cli/ollama-code /usr/local/bin/ollama-code
+sudo ln -sf ~/ollama-cli/ollama-tui /usr/local/bin/ollama-tui
+sudo ln -sf ~/ollama-cli/ollama-index /usr/local/bin/ollama-index
+success "Installed to /usr/local/bin"
+
+echo ""
+echo "Step 5: Set up direnv for production"
+cd ~/ollama-cli
+echo "use nix" > .envrc
+direnv allow
+success "direnv configured"
+
+echo ""
+echo "Step 6: Apply NixOS configuration"
+info "Checking if Ollama module exists..."
+if [ -f /etc/nixos/modules/ollama.nix ]; then
+    success "Ollama module already exists"
+else
+    info "Creating Ollama module..."
+    sudo mkdir -p /etc/nixos/modules
+    sudo cp /etc/nixos/test-ollama.nix /etc/nixos/modules/ollama.nix
+    success "Created Ollama module"
+
+    info "You need to add this to /etc/nixos/configuration.nix imports:"
+    echo "    ./modules/ollama.nix"
+    echo ""
+    read -p "Press Enter when you've added it to configuration.nix..."
+fi
+
+echo ""
+info "Building NixOS configuration..."
+sudo nixos-rebuild build
+
+echo ""
+read -p "Build successful. Apply changes? (yes/no): " apply
+if [ "$apply" = "yes" ]; then
+    sudo nixos-rebuild switch
+    success "NixOS configuration applied"
+else
+    info "Skipped applying. Run manually: sudo nixos-rebuild switch"
+fi
+
+echo ""
+echo "================================"
+success "Deployment Complete!"
+echo "================================"
+echo ""
+echo "You can now use:"
+echo "  • ollama-code    - CLI interface"
+echo "  • ollama-tui     - TUI interface"
+echo "  • ollama-index   - Background indexer"
+echo "  • opencode       - Coding assistant"
+echo ""
+echo "To rollback if needed:"
+echo "  sudo nixos-rebuild switch --switch-generation $CURRENT_GEN"
+echo ""
+```
+
+Make the script executable:
+```bash
+chmod +x ~/test-ollama-cli/deploy-to-production.sh
+```
+
+### 7.3 Run Production Deployment
+
+Execute the deployment:
+```bash
+cd ~/test-ollama-cli
+./deploy-to-production.sh
+```
+
+**What this script does:**
+1. Creates backup of current system generation
+2. Copies tested environment to production location (`~/ollama-cli`)
+3. Creates convenient wrapper scripts (`ollama-code`, `ollama-tui`, etc.)
+4. Installs scripts system-wide
+5. Applies NixOS configuration permanently
+6. Provides rollback instructions
 
 ### 7.4 Post-Deployment Verification
 
+After deployment, verify everything works:
+
 ```bash
-# Run full test suite
-cd ~/test-ollama-cli
-./test-integration.sh
+# Test all commands are available
+which ollama-code ollama-tui ollama-index opencode
 
-# Test each interface
+# Test Ollama service
+systemctl status ollama
 ollama list
-opencode --version
-cd ~/ollama-cli && python ollama-cli.py -m "test"
-cd ~/ollama-cli && python ollama-tui.py  # Launch TUI
 
-# Check system stability
-journalctl -xe | grep -i error
-systemctl --failed
+# Test OpenCode
+opencode --version
+opencode --prompt "Hello from production!"
+
+# Test CLI interface
+ollama-code --help
+
+# Test TUI (will launch interface)
+timeout 5 ollama-tui || true  # Exit after 5 seconds
+
+# Run final integration test
+cd ~/ollama-cli
+./test-complete-integration.sh
 ```
+
+### 7.5 Success Criteria
+
+Your deployment is complete when:
+- [ ] All commands work: `ollama-code`, `ollama-tui`, `ollama-index`, `opencode`
+- [ ] Ollama service runs: `systemctl status ollama` shows active
+- [ ] Models are available: `ollama list` shows your models
+- [ ] OpenCode connects: `opencode --prompt "test"` responds
+- [ ] CLI works: `ollama-code --help` shows help
+- [ ] TUI launches: `ollama-tui` opens interface
+- [ ] Integration tests pass: `./test-complete-integration.sh` succeeds
+- [ ] System is stable: No errors in `journalctl -xe`
+- [ ] Rollback info saved: `cat ~/rollback-generation.txt`
 
 ## Troubleshooting Guide
 
