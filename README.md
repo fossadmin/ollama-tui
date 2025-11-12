@@ -6,6 +6,10 @@
 
 A modern terminal interface for Ollama with advanced features including Retrieval-Augmented Generation (RAG), conversation management, and cross-platform support.
 
+## 📜 Disclaimer
+
+This entire project was initially "vibe coded" with the help of Claude AI and subsequently modified using opencode.ai with Grok Code Fast 1 and Gemini Flash latest. While AI assistance was instrumental in development, all code has been reviewed and tested for functionality.
+
 ## 🚀 Features
 
 ### Core Components
@@ -512,10 +516,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [Open WebUI Documentation](https://docs.openwebui.com/)
 - [ChromaDB Documentation](https://docs.trychroma.com/)
 - [LangChain Documentation](https://python.langchain.com/)
-
-## 📜 Disclaimer
-
-This entire project was initially "vibe coded" with the help of Claude AI and subsequently modified using opencode.ai with Grok Code Fast 1 and Gemini Flash latest. While AI assistance was instrumental in development, all code has been reviewed and tested for functionality.
 
 ---
 
