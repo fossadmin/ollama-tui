@@ -4,23 +4,30 @@
 [![Ollama](https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white)](https://ollama.ai/)
 [![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org/)
 
-A modern terminal interface for Ollama with advanced features including Retrieval-Augmented Generation (RAG), conversation management, and cross-platform support.
+## A modern terminal interface for Ollama with advanced features including Retrieval-Augmented Generation (RAG), conversation management, and cross-platform support.
 
-## 📜 Disclaimer
+### 📜 Disclaimer
 
-This entire project was initially "vibe coded" with the help of Claude AI and subsequently modified using opencode.ai with Grok Code Fast 1 and Gemini Flash latest. While AI assistance was instrumental in development, all code has been reviewed and tested for functionality.
+_**This entire project was initially "vibe coded" with the help of Claude AI and
+subsequently modified using opencode.ai with Grok Code Fast 1 and Gemini Flash
+latest. While AI assistance was instrumental in development, all code has been
+reviewed and tested for functionality.**_
 
 ## 🚀 Features
 
 ### Core Components
+
 - **Ollama Service**: Local AI model execution with GPU acceleration support
 - **Enhanced CLI**: Python-based command-line interface with RAG capabilities
-- **Text User Interface (TUI)**: Modern terminal interface with syntax highlighting
+- **Text User Interface (TUI)**: Modern terminal interface with syntax
+  highlighting
 - **Open WebUI**: Web-based interface for Ollama models
 - **Background RAG Indexer**: Automatic document indexing service
 
 ### Advanced Features
-- **Retrieval-Augmented Generation (RAG)**: Search through your documents for context-aware responses
+
+- **Retrieval-Augmented Generation (RAG)**: Search through your documents for
+  context-aware responses
 - **Persistent Memory**: Project-specific memory files (OLLAMA.md) for context
 - **Conversation Management**: Save, load, and manage chat sessions
 - **Multi-format Document Support**: PDF, DOCX, Markdown, code files, and more
@@ -28,6 +35,7 @@ This entire project was initially "vibe coded" with the help of Claude AI and su
 - **Background Indexing**: Watch directories and auto-index new documents
 
 ### Integration
+
 - **direnv Support**: Automatic environment activation
 - **Nix Flakes**: Reproducible builds and deployments
 - **Systemd Services**: Background indexing and Open WebUI
@@ -36,7 +44,9 @@ This entire project was initially "vibe coded" with the help of Claude AI and su
 ## 🚀 Future Plans
 
 ### Cross-Platform Support
-The project aims to expand beyond NixOS to support multiple Linux distributions and operating systems:
+
+The project aims to expand beyond NixOS to support multiple Linux distributions
+and operating systems:
 
 - **Arch Linux**: AUR package and installation scripts
 - **Ubuntu/Debian**: DEB packages and APT repository
@@ -45,10 +55,13 @@ The project aims to expand beyond NixOS to support multiple Linux distributions 
 - **Windows**: WSL integration and native Windows builds
 
 ### Enhanced Features
+
 - **Plugin System**: Extensible architecture for custom tools and integrations
 - **Multi-Model Support**: Simultaneous management of multiple Ollama instances
-- **Advanced RAG**: Integration with additional vector databases and embedding models
-- **Collaboration Features**: Shared conversations and model fine-tuning workflows
+- **Advanced RAG**: Integration with additional vector databases and embedding
+  models
+- **Collaboration Features**: Shared conversations and model fine-tuning
+  workflows
 
 ## 📋 Table of Contents
 
@@ -72,6 +85,7 @@ The project aims to expand beyond NixOS to support multiple Linux distributions 
 - **Optional**: NVIDIA GPU with CUDA drivers for GPU acceleration
 
 ### System Requirements
+
 - **RAM**: Minimum 4GB, recommended 8GB+ for larger models
 - **Storage**: 10GB+ free space for models and document storage
 - **Network**: Internet connection for downloading models
@@ -80,8 +94,8 @@ The project aims to expand beyond NixOS to support multiple Linux distributions 
 
 1. **Clone the repository:**
    ```bash
-    git clone <repository-url>
-    cd ollama-tui
+   git clone <repository-url>
+   cd ollama-tui
    ```
 
 2. **Enable direnv:**
@@ -118,33 +132,44 @@ The project aims to expand beyond NixOS to support multiple Linux distributions 
 This project provides multiple installation paths depending on your needs:
 
 ### Option 1: Complete Setup (Recommended)
+
 Follow the comprehensive guide for full system integration:
+
 - [Complete Ollama Setup Guide](guides/complete-ollama-setup.md)
 
 ### Option 2: Basic NixOS Setup
+
 For minimal Ollama service setup:
+
 - [NixOS Setup Guide](guides/ollama-nixos-setup.md)
 
 ### Option 3: OpenCode Integration
+
 For integration with OpenCode projects:
+
 - [OpenCode NixOS Setup](guides/opencode-nixos-setup.md)
 
 ### Option 4: Manual Installation
+
 For custom installations or development:
+
 1. Install NixOS dependencies
 2. Configure Ollama service
 3. Set up Python environment
 4. Configure RAG system
 
-See the [testing guide](guides/testing-guide.md) for detailed verification steps.
+See the [testing guide](guides/testing-guide.md) for detailed verification
+steps.
 
 ### Option 5: Flake Integration (New)
 
-This repository can be used as a flake input to easily integrate Ollama into your NixOS configuration.
+This repository can be used as a flake input to easily integrate Ollama into
+your NixOS configuration.
 
 #### Quick Flake Setup
 
 **Basic Ollama Service:**
+
 ```nix
 {
   inputs = {
@@ -171,6 +196,7 @@ This repository can be used as a flake input to easily integrate Ollama into you
 ```
 
 **Complete Setup with Web UI:**
+
 ```nix
 {
   inputs = {
@@ -208,18 +234,21 @@ This repository can be used as a flake input to easily integrate Ollama into you
 #### Available Flake Modules
 
 **NixOS Modules:**
+
 - `ollama-nixos.nixosModules.ollama` - Basic Ollama service
 - `ollama-nixos.nixosModules.ollama-webui` - Open WebUI for Ollama
 - `ollama-nixos.nixosModules.ollama-complete` - Complete setup with CLI and TUI
 - `ollama-nixos.nixosModules.default` - Same as ollama-complete
 
 **Home Manager Modules:**
+
 - `ollama-nixos.homeModules.ollama-cli` - User CLI tools
 - `ollama-nixos.homeModules.default` - Same as ollama-cli
 
 #### Flake Templates
 
 Use built-in templates for quick setup:
+
 ```bash
 # Basic setup
 nix flake init -t github:your-repo/ollama-tui#basic
@@ -231,6 +260,7 @@ nix flake init -t github:your-repo/ollama-tui#complete
 #### Flake Configuration Options
 
 **Ollama Service:**
+
 ```nix
 services.ollama = {
   enable = true;
@@ -242,6 +272,7 @@ services.ollama = {
 ```
 
 **Complete Setup:**
+
 ```nix
 services.ollama-complete = {
   enable = true;
@@ -256,6 +287,7 @@ services.ollama-complete = {
 ```
 
 **Home Manager:**
+
 ```nix
 programs.ollama-cli = {
   enable = true;
@@ -304,6 +336,7 @@ ollama-tui
 ### Web Interface
 
 Access Open WebUI at `http://localhost:8080` for:
+
 - Chat interface
 - Model management
 - Document upload
@@ -338,6 +371,7 @@ ollama-code
 Comprehensive testing suite to verify all components:
 
 ### Automated Testing
+
 ```bash
 cd test-scripts
 
@@ -352,12 +386,15 @@ python 05-test-tui-interactive.py # Interactive TUI tests
 ```
 
 ### Manual Testing
+
 Follow the [complete testing guide](guides/testing-guide.md) for:
+
 - Phase-by-phase component testing
 - System backup and rollback procedures
 - Troubleshooting common issues
 
 ### Test Coverage
+
 - ✅ Ollama service functionality
 - ✅ Python environment setup
 - ✅ RAG document indexing and retrieval
@@ -404,6 +441,7 @@ Follow the [complete testing guide](guides/testing-guide.md) for:
 ## ⚙️ Configuration
 
 ### Ollama Configuration
+
 ```nix
 # /etc/nixos/configuration.nix
 services.ollama = {
@@ -414,6 +452,7 @@ services.ollama = {
 ```
 
 ### CLI Configuration
+
 ```json
 // ~/.ollama-cli/config.json
 {
@@ -427,6 +466,7 @@ services.ollama = {
 ```
 
 ### Environment Variables
+
 ```bash
 # Ollama
 OLLAMA_HOST=http://127.0.0.1:11434
@@ -441,18 +481,21 @@ OLLAMA_BASE_URL=http://127.0.0.1:11434
 We welcome contributions! Please follow our guidelines:
 
 ### Development Setup
+
 1. Fork the repository
 2. Follow the [agent guidelines](AGENTS.md)
 3. Use the provided Nix environment
 4. Run tests before submitting PRs
 
 ### Code Style
+
 - Python: Follow PEP 8 with Ruff linting
 - Nix: Use `statix` for linting
 - JavaScript/TypeScript: ESLint with Prettier
 - Commit messages: Conventional commits format
 
 ### Testing
+
 - All changes must pass existing tests
 - Add tests for new features
 - Follow the testing guide procedures
@@ -462,6 +505,7 @@ We welcome contributions! Please follow our guidelines:
 ### Common Issues
 
 **Ollama service not starting:**
+
 ```bash
 sudo systemctl status ollama
 sudo systemctl start ollama
@@ -469,6 +513,7 @@ journalctl -u ollama -n 50
 ```
 
 **RAG indexing fails:**
+
 ```bash
 # Check ChromaDB storage
 ls -la ~/.ollama-cli/rag/
@@ -478,6 +523,7 @@ ollama-code --rag-dir ~/docs --index-only
 ```
 
 **TUI display issues:**
+
 ```bash
 # Check terminal capabilities
 echo $TERM
@@ -487,6 +533,7 @@ echo $TERM
 ```
 
 **Memory not loading:**
+
 ```bash
 # Check OLLAMA.md exists
 ls -la OLLAMA.md
@@ -495,11 +542,14 @@ ls -la OLLAMA.md
 python -m json.tool ~/.ollama-cli/config.json
 ```
 
-See the [troubleshooting section](guides/complete-ollama-setup.md#part-10-troubleshooting) for detailed solutions.
+See the
+[troubleshooting section](guides/complete-ollama-setup.md#part-10-troubleshooting)
+for detailed solutions.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
+for details.
 
 ## 🙏 Acknowledgments
 
